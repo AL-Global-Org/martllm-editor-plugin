@@ -71,8 +71,8 @@ server the same name, so it replaces the plugin's sign-in version:
   version for the session: `copilot --additional-mcp-config @martllm-key.json`, where `martllm-key.json` is
   `{"mcpServers":{"martllm":{"type":"http","url":"https://api.martllm.com/mcp/connect","headers":{"Authorization":"Bearer ${MARTLLM_API_KEY}"},"tools":["*"]}}}`.
 
-The key also lets the agent save speech, 3D and text-tool results and upload a picture from your disk,
-which the skills do with `curl`.
+The key also lets the agent use what the tools do not cover (3D and the text tools), which the skills do
+with `curl`.
 
 ## Run the agent itself on MartLLM
 

@@ -7,7 +7,7 @@ description: Make finished video ads (or ad pictures) for a product with MartLLM
 > **In the MartLLM plugin (Cursor, VS Code, GitHub Copilot, Grok Build):**
 > - **Tools first.** When the `martllm` tools are connected, use them instead of the `curl` steps below:
 >   `list_models`, `get_model` and `quote` to find and price a model, `generate_image` and `edit_image` for
->   pictures, `start_video`, `start_videos`, `image_to_video` and `start_music` then `wait_job` for jobs,
+>   pictures, `start_video`, `start_videos`, `image_to_video` and `start_music` then `wait_job` for jobs, `make_speech` for voice-overs,
 >   `balance`, and the `studio_*` tools for Ads Studio. The plugin already adds them: never add a MartLLM MCP
 >   server again. Without an account, the `martllm-prices` tools list and price models.
 > - **No sign-in yet?** Do not send the user to a menu. If `MARTLLM_API_KEY` or `~/.uberllm/key` holds a key, use
@@ -17,13 +17,15 @@ description: Make finished video ads (or ad pictures) for a product with MartLLM
 >   tool on this computer uses it. Never read the saved sign-ins or key files of other programs.
 > - **Money.** Tell the user the price before anything that spends, and spend only when they asked. If the model
 >   they named does not exist or costs more than they allowed, say so and offer the closest choices with prices;
->   never switch models and spend without asking. When you report the cost, add up every paid call.
+>   never switch models and spend without asking. Never redo a paid job on your own: say what is off and what a
+>   redo costs, and wait. When you report the cost, add up every paid call.
 > - **Files.** Save the result from the link in the answer (`data[].url` for pictures, the link `wait_job`
 >   returns for video and music) with `curl -L -o <name> "<link>"`, named by the type the link sends (WebP is
 >   `.webp`). Leave `return_image` off when the user wants the file: it returns the picture without its link.
 >   Never make a picture twice to get a link. The tools take pictures as links: upload a file from disk first
->   (`curl https://api.martllm.com/v1/files -F file=@<path>` with the key) and pass its link.
-> - The `curl` steps also cover what no tool does (chat, speech, 3D, the text tools).
+>   (`upload_link`, or `curl https://api.martllm.com/v1/files -F file=@<path>` with the key) and pass its link.
+>   When you edit a picture, ask for the same shape as the original (`aspect_ratio`) if the model takes one.
+> - The `curl` steps also cover what no tool does (chat, 3D, the text tools).
 
 # Make ads with MartLLM Ads Studio
 
@@ -90,16 +92,21 @@ nothing.
 
 The commands use `curl` and `jq`. On Windows PowerShell, type `curl.exe`.
 
-## 0. Check the key
+## 0. Get the key
 
 ```sh
-[ -n "$MARTLLM_API_KEY" ] && echo "key is set" || echo "key is missing"
+[ -n "$MARTLLM_API_KEY" ] && echo "key is set" || { [ -s ~/.uberllm/key ] && echo "key saved" || echo "no key"; }
 ```
 
-If it is missing, stop. Ask the user to create a key at https://martllm.com/dashboard/keys
-and add credit at https://martllm.com/dashboard/credits, then run
-`export MARTLLM_API_KEY=ull_...`. Never ask them to paste the key into the chat. If they set
-MartLLM up with its installer, `export MARTLLM_API_KEY="$(cat ~/.uberllm/key)"` is enough.
+- `key is set`: use `$MARTLLM_API_KEY`.
+- `key saved` (MartLLM was set up on this computer before): `export MARTLLM_API_KEY="$(cat ~/.uberllm/key)"`.
+  Never print the key.
+- `no key`: link one now; the user only presses Connect in the browser. Follow section 1 of
+  https://martllm.com/SKILL.md: start the link, give the user the page to open, wait in the foreground,
+  then save the key to `~/.uberllm/key` (`chmod 600`) so every tool on this computer can use it. Never
+  ask the user to create, copy or paste a key.
+
+If a request answers HTTP 402, ask the user to add credit at https://martllm.com/dashboard/account#add-credit.
 
 ## 1. Pick a template
 
@@ -417,7 +424,7 @@ the product changes.
 | HTTP | `error.code` | What to do |
 |---|---|---|
 | 401 | `invalid_api_key`, `missing_api_key` | The key is wrong or revoked. Ask the user for a new one (step 0). |
-| 402 | `insufficient_balance`, `insufficient_credits` | The balance can't cover `max_cost_usd`. The user adds credit at https://martllm.com/dashboard/credits. |
+| 402 | `insufficient_balance`, `insufficient_credits` | The balance can't cover `max_cost_usd`. The user adds credit at https://martllm.com/dashboard/account#add-credit. |
 | 404 | `template_not_found`, `product_not_found` | Use an id from step 1 or step 2. |
 | 409 | `nothing_to_make` | Those ads were already started (B). Look at the chat with `GET /v1/studio/chats/<id>`. |
 | 409 | `not_done`, `not_waiting` | The ad isn't finished yet (J, K), or the rule item was already done or left (M). |

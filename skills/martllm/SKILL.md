@@ -7,7 +7,7 @@ description: MartLLM is one key and one prepaid balance for AI pictures, video, 
 > **In the MartLLM plugin (Cursor, VS Code, GitHub Copilot, Grok Build):**
 > - **Tools first.** When the `martllm` tools are connected, use them instead of the `curl` steps below:
 >   `list_models`, `get_model` and `quote` to find and price a model, `generate_image` and `edit_image` for
->   pictures, `start_video`, `start_videos`, `image_to_video` and `start_music` then `wait_job` for jobs,
+>   pictures, `start_video`, `start_videos`, `image_to_video` and `start_music` then `wait_job` for jobs, `make_speech` for voice-overs,
 >   `balance`, and the `studio_*` tools for Ads Studio. The plugin already adds them: never add a MartLLM MCP
 >   server again. Without an account, the `martllm-prices` tools list and price models.
 > - **No sign-in yet?** Do not send the user to a menu. If `MARTLLM_API_KEY` or `~/.uberllm/key` holds a key, use
@@ -17,13 +17,15 @@ description: MartLLM is one key and one prepaid balance for AI pictures, video, 
 >   tool on this computer uses it. Never read the saved sign-ins or key files of other programs.
 > - **Money.** Tell the user the price before anything that spends, and spend only when they asked. If the model
 >   they named does not exist or costs more than they allowed, say so and offer the closest choices with prices;
->   never switch models and spend without asking. When you report the cost, add up every paid call.
+>   never switch models and spend without asking. Never redo a paid job on your own: say what is off and what a
+>   redo costs, and wait. When you report the cost, add up every paid call.
 > - **Files.** Save the result from the link in the answer (`data[].url` for pictures, the link `wait_job`
 >   returns for video and music) with `curl -L -o <name> "<link>"`, named by the type the link sends (WebP is
 >   `.webp`). Leave `return_image` off when the user wants the file: it returns the picture without its link.
 >   Never make a picture twice to get a link. The tools take pictures as links: upload a file from disk first
->   (`curl https://api.martllm.com/v1/files -F file=@<path>` with the key) and pass its link.
-> - The `curl` steps also cover what no tool does (chat, speech, 3D, the text tools).
+>   (`upload_link`, or `curl https://api.martllm.com/v1/files -F file=@<path>` with the key) and pass its link.
+>   When you edit a picture, ask for the same shape as the original (`aspect_ratio`) if the model takes one.
+> - The `curl` steps also cover what no tool does (chat, 3D, the text tools).
 
 # MartLLM
 
@@ -96,7 +98,7 @@ Do not ask the user for a password; MartLLM has none. Link a key with one browse
    The answer has `link_code`, `device_code` (secret — keep it to yourself), `verification_url`,
    `expires_in` (seconds) and `interval` (seconds).
 2. Tell the user, in plain words: "Open <verification_url>, sign in (Google, or an emailed 6-digit code — it
-   creates the account if they have none), check the code says <link_code>, and press Approve."
+   creates the account if they have none), check the code says <link_code>, and press Connect."
 3. Every `interval` seconds: `POST https://api.martllm.com/api/v1/cli/link/poll` with `{"device_code": "<device_code>"}`.
    Wait in the FOREGROUND (one blocking loop, up to `expires_in`), not as a background job, so you carry on
    the moment they approve.
@@ -374,7 +376,10 @@ HTTP, the same key). Claude Code:
 key). Tools: list_models, get_model, quote, generate_image, edit_image, start_video, start_videos (up to 20 videos in
 one call: several prompts, first frames or takes), image_to_video (makes the picture, then the video from it), start_music, get_job,
 wait_job (waits up to 50 s per call; job_ids waits for several at once; a running job says how long it has run and usually
-takes: keep waiting, never start it again), list_library, list_kits, balance, the Ads Studio tools and the Facebook ads tools below. Guide: https://martllm.com/docs/mcp
+takes: keep waiting, never start it again), make_speech (a voice-over, answers a link), upload_link (a link that takes one file
+from the user's computer with no key: `curl -sS -T <file> '<upload_url>'`, answers a file id), list_library, list_kits, balance, the Ads Studio tools and the Facebook ads tools below. Guide: https://martllm.com/docs/mcp
+To save a picture as a file, leave `return_image` off: the answer then has `data[].url`. Don't pay twice for a link: if an
+answer made with `return_image: true` came back without a url, ask the user before making it again.
 
 **Facebook ads** — put pictures and videos made here into the user's own Facebook ad accounts (their Facebook login, connected
 once with Facebook's own dialog). `GET https://api.martllm.com/v1/meta-ads` (MCP `meta_ads_connect`): not connected → give the user `connect_url` to

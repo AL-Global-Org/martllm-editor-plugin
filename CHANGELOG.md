@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.0.1 - 2026-12-13
+
+- The skills' plugin note: use `make_speech` for voice-overs and `upload_link` for a picture on disk; never
+  redo a paid job without asking; ask for the original's shape when editing a picture.
+- README: voice-overs need no key.
+
 ## 1.0.0 - 2026-12-13
 
 First release, one package for Cursor, VS Code with GitHub Copilot, GitHub Copilot CLI and the

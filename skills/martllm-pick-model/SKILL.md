@@ -7,7 +7,7 @@ description: Find the cheapest or fastest AI model for a task on MartLLM (api.ma
 > **In the MartLLM plugin (Cursor, VS Code, GitHub Copilot, Grok Build):**
 > - **Tools first.** When the `martllm` tools are connected, use them instead of the `curl` steps below:
 >   `list_models`, `get_model` and `quote` to find and price a model, `generate_image` and `edit_image` for
->   pictures, `start_video`, `start_videos`, `image_to_video` and `start_music` then `wait_job` for jobs,
+>   pictures, `start_video`, `start_videos`, `image_to_video` and `start_music` then `wait_job` for jobs, `make_speech` for voice-overs,
 >   `balance`, and the `studio_*` tools for Ads Studio. The plugin already adds them: never add a MartLLM MCP
 >   server again. Without an account, the `martllm-prices` tools list and price models.
 > - **No sign-in yet?** Do not send the user to a menu. If `MARTLLM_API_KEY` or `~/.uberllm/key` holds a key, use
@@ -17,13 +17,15 @@ description: Find the cheapest or fastest AI model for a task on MartLLM (api.ma
 >   tool on this computer uses it. Never read the saved sign-ins or key files of other programs.
 > - **Money.** Tell the user the price before anything that spends, and spend only when they asked. If the model
 >   they named does not exist or costs more than they allowed, say so and offer the closest choices with prices;
->   never switch models and spend without asking. When you report the cost, add up every paid call.
+>   never switch models and spend without asking. Never redo a paid job on your own: say what is off and what a
+>   redo costs, and wait. When you report the cost, add up every paid call.
 > - **Files.** Save the result from the link in the answer (`data[].url` for pictures, the link `wait_job`
 >   returns for video and music) with `curl -L -o <name> "<link>"`, named by the type the link sends (WebP is
 >   `.webp`). Leave `return_image` off when the user wants the file: it returns the picture without its link.
 >   Never make a picture twice to get a link. The tools take pictures as links: upload a file from disk first
->   (`curl https://api.martllm.com/v1/files -F file=@<path>` with the key) and pass its link.
-> - The `curl` steps also cover what no tool does (chat, speech, 3D, the text tools).
+>   (`upload_link`, or `curl https://api.martllm.com/v1/files -F file=@<path>` with the key) and pass its link.
+>   When you edit a picture, ask for the same shape as the original (`aspect_ratio`) if the model takes one.
+> - The `curl` steps also cover what no tool does (chat, 3D, the text tools).
 
 # Pick a model and price a request on MartLLM
 

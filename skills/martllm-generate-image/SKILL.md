@@ -7,7 +7,7 @@ description: Generate an image from a text prompt with MartLLM (api.martllm.com)
 > **In the MartLLM plugin (Cursor, VS Code, GitHub Copilot, Grok Build):**
 > - **Tools first.** When the `martllm` tools are connected, use them instead of the `curl` steps below:
 >   `list_models`, `get_model` and `quote` to find and price a model, `generate_image` and `edit_image` for
->   pictures, `start_video`, `start_videos`, `image_to_video` and `start_music` then `wait_job` for jobs,
+>   pictures, `start_video`, `start_videos`, `image_to_video` and `start_music` then `wait_job` for jobs, `make_speech` for voice-overs,
 >   `balance`, and the `studio_*` tools for Ads Studio. The plugin already adds them: never add a MartLLM MCP
 >   server again. Without an account, the `martllm-prices` tools list and price models.
 > - **No sign-in yet?** Do not send the user to a menu. If `MARTLLM_API_KEY` or `~/.uberllm/key` holds a key, use
@@ -17,13 +17,15 @@ description: Generate an image from a text prompt with MartLLM (api.martllm.com)
 >   tool on this computer uses it. Never read the saved sign-ins or key files of other programs.
 > - **Money.** Tell the user the price before anything that spends, and spend only when they asked. If the model
 >   they named does not exist or costs more than they allowed, say so and offer the closest choices with prices;
->   never switch models and spend without asking. When you report the cost, add up every paid call.
+>   never switch models and spend without asking. Never redo a paid job on your own: say what is off and what a
+>   redo costs, and wait. When you report the cost, add up every paid call.
 > - **Files.** Save the result from the link in the answer (`data[].url` for pictures, the link `wait_job`
 >   returns for video and music) with `curl -L -o <name> "<link>"`, named by the type the link sends (WebP is
 >   `.webp`). Leave `return_image` off when the user wants the file: it returns the picture without its link.
 >   Never make a picture twice to get a link. The tools take pictures as links: upload a file from disk first
->   (`curl https://api.martllm.com/v1/files -F file=@<path>` with the key) and pass its link.
-> - The `curl` steps also cover what no tool does (chat, speech, 3D, the text tools).
+>   (`upload_link`, or `curl https://api.martllm.com/v1/files -F file=@<path>` with the key) and pass its link.
+>   When you edit a picture, ask for the same shape as the original (`aspect_ratio`) if the model takes one.
+> - The `curl` steps also cover what no tool does (chat, 3D, the text tools).
 
 # Generate an image with MartLLM
 
@@ -45,17 +47,21 @@ third-party seller. A failed request costs nothing.
 The commands use `curl` and `jq`. Without `jq`, read the JSON yourself. On Windows PowerShell, type
 `curl.exe`.
 
-## 0. Check the key
+## 0. Get the key
 
 ```sh
-[ -n "$MARTLLM_API_KEY" ] && echo "key is set" || echo "key is missing"
+[ -n "$MARTLLM_API_KEY" ] && echo "key is set" || { [ -s ~/.uberllm/key ] && echo "key saved" || echo "no key"; }
 ```
 
-If it is missing, stop and ask the user to create a key at https://martllm.com/dashboard/keys, add
-credit at https://martllm.com/dashboard/credits, and run `export MARTLLM_API_KEY=ull_...` in the
-shell you run in. Do not ask them to paste the key into the chat. If they set MartLLM up with its
-installer before, the key is already saved on this computer and
-`export MARTLLM_API_KEY="$(cat ~/.uberllm/key)"` is enough.
+- `key is set`: use `$MARTLLM_API_KEY`.
+- `key saved` (MartLLM was set up on this computer before): `export MARTLLM_API_KEY="$(cat ~/.uberllm/key)"`.
+  Never print the key.
+- `no key`: link one now; the user only presses Connect in the browser. Follow section 1 of
+  https://martllm.com/SKILL.md: start the link, give the user the page to open, wait in the foreground,
+  then save the key to `~/.uberllm/key` (`chmod 600`) so every tool on this computer can use it. Never
+  ask the user to create, copy or paste a key.
+
+If a request answers HTTP 402, ask the user to add credit at https://martllm.com/dashboard/account#add-credit.
 
 ## 1. Pick the model
 
@@ -158,7 +164,7 @@ Then delete `$TMP`.
 | HTTP | `error.code` | What to do |
 |---|---|---|
 | 401 | `invalid_api_key`, `missing_api_key` | The key is wrong or revoked. Ask the user for a new one (step 0). |
-| 402 | `insufficient_credits` | Ask the user to add credit at https://martllm.com/dashboard/credits. |
+| 402 | `insufficient_credits` | Ask the user to add credit at https://martllm.com/dashboard/account#add-credit. |
 | 402 | `key_spend_cap_exceeded` | This key reached its spending limit. The user raises it at https://martllm.com/dashboard/keys. |
 | 400 | `max_cost_too_low` | It can cost more than `max_cost`. Nothing was charged. Quote again and tell the user the new price. |
 | 400 | `invalid_request` | The message says what is wrong (often an option the model does not take). Fix it from step 2. |

@@ -6,14 +6,14 @@
   },
   "metadata": {
     "description": "MartLLM for VS Code and GitHub Copilot: make pictures, videos, voice-overs and music with one MartLLM account, and look up model prices.",
-    "version": "1.0.0"
+    "version": "1.0.1"
   },
   "plugins": [
     {
       "name": "martllm",
       "source": "./",
       "description": "MartLLM's MCP tools (sign in in the browser, no key to copy), a keyless price catalog, and the MartLLM skills.",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "author": {
         "name": "MartLLM, Inc.",
         "email": "contact@martllm.com",

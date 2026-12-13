@@ -1,0 +1,157 @@
+---
+name: martllm-generate-speech
+description: Turn text into spoken audio (text to speech, a voice-over, narration) with MartLLM (api.martllm.com). Use when the user asks to read a text aloud, make a voice-over or narration, or generate speech or a voice from text. Finds the model and its voices on the live list, shows the price before spending, then saves the audio file locally.
+---
+
+<!-- martllm-plugin-note -->
+> **In the MartLLM plugin (Cursor, VS Code, GitHub Copilot, Grok Build):**
+> - **Tools first.** When the `martllm` tools are connected, use them instead of the `curl` steps below:
+>   `list_models`, `get_model` and `quote` to find and price a model, `generate_image` and `edit_image` for
+>   pictures, `start_video`, `start_videos`, `image_to_video` and `start_music` then `wait_job` for jobs,
+>   `balance`, and the `studio_*` tools for Ads Studio. The plugin already adds them: never add a MartLLM MCP
+>   server again. Without an account, the `martllm-prices` tools list and price models.
+> - **No sign-in yet?** Do not send the user to a menu. If `MARTLLM_API_KEY` or `~/.uberllm/key` holds a key, use
+>   it with the `curl` steps. If not, link one as the `martllm` skill says (section 1): start the link, open its
+>   `verification_url` in the user's browser yourself (`open` on macOS, `xdg-open` on Linux, `start ""` on
+>   Windows), tell them in one line to press Approve, wait for it, and save the key to `~/.uberllm/key` so every
+>   tool on this computer uses it. Never read the saved sign-ins or key files of other programs.
+> - **Money.** Tell the user the price before anything that spends, and spend only when they asked. If the model
+>   they named does not exist or costs more than they allowed, say so and offer the closest choices with prices;
+>   never switch models and spend without asking. When you report the cost, add up every paid call.
+> - **Files.** Save the result from the link in the answer (`data[].url` for pictures, the link `wait_job`
+>   returns for video and music) with `curl -L -o <name> "<link>"`, named by the type the link sends (WebP is
+>   `.webp`). Leave `return_image` off when the user wants the file: it returns the picture without its link.
+>   Never make a picture twice to get a link. The tools take pictures as links: upload a file from disk first
+>   (`curl https://api.martllm.com/v1/files -F file=@<path>` with the key) and pass its link.
+> - The `curl` steps also cover what no tool does (chat, speech, 3D, the text tools).
+
+# Generate speech with MartLLM
+
+MartLLM is an open market: one API key, text-to-speech models from many makers, each request made by
+a third-party seller. Text goes in, an audio file comes back in the same answer. A failed request
+costs nothing.
+
+- API: `https://api.martllm.com/v1`
+- Key: the environment variable `MARTLLM_API_KEY` (it starts with `ull_`)
+
+For music or sound effects, use the `martllm-generate-music` skill instead.
+
+## Rules
+
+1. **Spend only when the user asked for the audio.** Listing models and pricing a request are free.
+   The real request in step 4 is the only call that costs money.
+2. **Never write a model id or a voice name from memory.** Read the live list and the model's schema.
+3. **Tell the user the price before step 4**, and send `max_cost` so it cannot cost more.
+4. **Never print the key**, and never write it into a file in the project.
+5. **When the API refuses, show its own `error.message`.**
+
+The commands use `curl` and `jq`. Without `jq`, read the JSON yourself. On Windows PowerShell, type
+`curl.exe`.
+
+## 0. Check the key
+
+```sh
+[ -n "$MARTLLM_API_KEY" ] && echo "key is set" || echo "key is missing"
+```
+
+If it is missing, stop and ask the user to create a key at https://martllm.com/dashboard/keys, add
+credit at https://martllm.com/dashboard/credits, and run `export MARTLLM_API_KEY=ull_...` in the
+shell you run in. Do not ask them to paste the key into the chat. If they set MartLLM up with its
+installer before, the key is already saved on this computer and
+`export MARTLLM_API_KEY="$(cat ~/.uberllm/key)"` is enough.
+
+## 1. Pick the model
+
+- **The user named none:** use `"model": "best-price:speech"`, the cheapest speech model that can be
+  made right now (`fastest:speech` is the quickest). The quote in step 3 names it.
+- **The user named a model, a maker or a voice:** find the exact id (no key needed):
+
+  ```sh
+  curl -sS 'https://api.martllm.com/v1/models?type=speech' \
+    | jq -r '.data[] | select(.available) | "\(.id)\t\(.pricing.usd // "-") USD per \(.pricing.unit)\t\(.display_name)"'
+  ```
+
+Prices are per started 1,000 characters of the text. A model that shows `-` here still takes requests: the
+quote in step 3 gives its price.
+
+## 2. Read the model's voices and options
+
+```sh
+curl -sS 'https://api.martllm.com/v1/models/<model id>' | jq '.parameters.properties'
+```
+
+`voice.enum` lists the voices that model has. You can also send `response_format` (for example
+`mp3` or `wav`) and `speed` (1 is normal) when the schema lists them. With `best-price:speech` or
+`fastest:speech` you do not know the model in advance: leave `voice` out and the model's first voice
+is used, or run the quote first, then read that model's voices and name it.
+
+Already have code for another media API? Keep its field names: MartLLM reads the usual other names for each
+setting (listed per model as `also_accepts` on each property in `GET /v1/models/<id>` `parameters`).
+
+## 3. Get the price (free)
+
+Before the first real call, send it with `"validate": true` (free): you get the corrected request and the price.
+
+The text goes in `input`. Put the request in a file so quotes and line breaks in the text survive.
+
+```sh
+TMP=$(mktemp -d)
+jq -n --arg text "Hello from MartLLM." '{model: "best-price:speech", input: $text}' > "$TMP/body.json"
+jq '. + {validate: true}' "$TMP/body.json" | curl -sS https://api.martllm.com/v1/audio/speech \
+  -H "Authorization: Bearer $MARTLLM_API_KEY" -H "Content-Type: application/json" -d @-
+```
+
+```json
+{ "object": "quote", "valid": true, "model": "<the model>", "kind": "speech",
+  "cost_usd": 0.003136, "max_cost_usd": 0.004312, "unit": "1K characters", "units": 1 }
+```
+
+Nothing was made or charged. Tell the user the model, `cost_usd` (the quoted price) and
+`max_cost_usd` (what is held; if the first offer can't make it the next one does and the bill can rise to its price, never past a `max_cost` you send: an offer that costs more than it is not tried, and the job then fails at no charge. Send the quote's `cost_usd` as `max_cost` to never pay more). If the user has not yet asked you to go ahead at that
+price, ask.
+
+## 4. Make it
+
+Same body without `validate`, with `model` set to the one the quote named and `max_cost` set to the
+quote's `max_cost_usd`. The answer is the audio file itself, so check the status before you trust
+the file.
+
+```sh
+jq '. + {model: "<model from the quote>", max_cost: <max_cost_usd from the quote>}' "$TMP/body.json" \
+  | curl -sS https://api.martllm.com/v1/audio/speech \
+      -H "Authorization: Bearer $MARTLLM_API_KEY" -H "Content-Type: application/json" -d @- \
+      -D "$TMP/headers" -o "$TMP/speech.out" -w '%{http_code} %{content_type}\n'
+```
+
+- **HTTP 200:** `$TMP/speech.out` is the audio. Move it into the project under a name that does not
+  exist yet, with the extension that fits the content type printed (`audio/mpeg` is `.mp3`,
+  `audio/wav` is `.wav`).
+- **Any other status:** `$TMP/speech.out` holds the error, not audio. Print
+  `jq -r .error.message "$TMP/speech.out"` and see Errors below. Do not save it as an audio file.
+
+## 5. Tell the user
+
+- where the file is,
+- which model and voice made it,
+- what it cost: the `X-UberLLM-Cost-USD` header in `$TMP/headers` (the audio answer has no JSON, so
+  the header is the only place),
+- the request id, from the `X-Request-Id` header (listed at https://martllm.com/dashboard/logs).
+
+Then delete `$TMP`.
+
+## Errors
+
+| HTTP | `error.code` | What to do |
+|---|---|---|
+| 401 | `invalid_api_key`, `missing_api_key` | The key is wrong or revoked. Ask the user for a new one (step 0). |
+| 402 | `insufficient_credits` | Ask the user to add credit at https://martllm.com/dashboard/credits. |
+| 400 | `invalid_request` | The message says what is wrong (often a voice the model does not have). Fix it from step 2. |
+| 400 | `max_cost_too_low` | It can cost more than `max_cost`. Nothing was charged. Quote again and tell the user. |
+| 400 | `wrong_endpoint` | That model does not make speech. The message names the right route. |
+| 404 | `model_not_found` | Pick an id from the live list (step 1). |
+| 429 | `rate_limited` | Wait the seconds in the `Retry-After` header, then send it again. |
+| 503 | `no_available_provider` | Nobody can make it right now. Try again in a minute or pick another model. |
+
+A request that failed was not charged, so it is safe to send again.
+
+To turn a recording into text instead (transcription), see https://martllm.com/docs/media.

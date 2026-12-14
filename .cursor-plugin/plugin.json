@@ -1,7 +1,7 @@
 {
   "name": "martllm",
   "displayName": "MartLLM",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "description": "Make and edit pictures, start videos and music, and price any request with your MartLLM account, from the agent chat. Sign in once in the browser; a keyless price catalog and the MartLLM skills come with it.",
   "author": {
     "name": "MartLLM, Inc.",
@@ -9,7 +9,7 @@
   },
   "publisher": "MartLLM, Inc.",
   "homepage": "https://martllm.com/docs/cursor",
-  "repository": "https://github.com/al-global-tech/martllm-editor-plugin",
+  "repository": "https://github.com/AL-Global-Org/martllm-editor-plugin",
   "license": "MIT",
   "logo": "assets/logo.png",
   "category": "developer-tools",

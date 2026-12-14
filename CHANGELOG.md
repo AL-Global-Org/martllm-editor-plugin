@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.0.2 - 2026-12-14
+
+- The repository moved to https://github.com/AL-Global-Org/martllm-editor-plugin (old links redirect). Install lines
+  and links point there.
+
 ## 1.0.1 - 2026-12-13
 
 - The skills' plugin note: use `make_speech` for voice-overs and `upload_link` for a picture on disk; never

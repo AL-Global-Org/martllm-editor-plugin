@@ -1,6 +1,6 @@
 # MartLLM plugin for Cursor, VS Code and GitHub Copilot
 
-1. **Install:** [Add to Cursor](https://cursor.com/install-mcp?name=martllm&config=eyJ1cmwiOiJodHRwczovL2FwaS5tYXJ0bGxtLmNvbS9tY3AvY29ubmVjdCJ9) · [Install in VS Code](https://vscode.dev/redirect?url=vscode%3A%2F%2Fchat-plugin%2Finstall%3Fsource%3Dal-global-tech%252Fmartllm-editor-plugin%26plugin%3Dmartllm) · Copilot CLI: `copilot plugin marketplace add al-global-tech/martllm-editor-plugin && copilot plugin install martllm@martllm` · Grok Build: `grok plugin install al-global-tech/martllm-editor-plugin --trust`
+1. **Install:** [Add to Cursor](https://cursor.com/install-mcp?name=martllm&config=eyJ1cmwiOiJodHRwczovL2FwaS5tYXJ0bGxtLmNvbS9tY3AvY29ubmVjdCJ9) · [Install in VS Code](https://vscode.dev/redirect?url=vscode%3A%2F%2Fchat-plugin%2Finstall%3Fsource%3DAL-Global-Org%252Fmartllm-editor-plugin%26plugin%3Dmartllm) · Copilot CLI: `copilot plugin marketplace add AL-Global-Org/martllm-editor-plugin && copilot plugin install martllm@martllm` · Grok Build: `grok plugin install AL-Global-Org/martllm-editor-plugin --trust`
 2. **Then ask:** "make a 5-second video of a glass bottle on a beach and save it here"
 3. **The first time,** your browser opens MartLLM: press **Allow** (or **Connect**). Already have a MartLLM key on this computer? Nothing to press.
 
@@ -11,8 +11,8 @@
 
 | Where | How |
 | --- | --- |
-| **Cursor, with the skills** | `git clone https://github.com/al-global-tech/martllm-editor-plugin ~/.cursor/plugins/local/martllm`, then **Developer: Reload Window** (Windows: clone to `%USERPROFILE%\.cursor\plugins\local\martllm`). The **Add to Cursor** button adds the tools only. |
-| **VS Code, tools only** | [Add the MartLLM server](https://vscode.dev/redirect?url=vscode%3Amcp%2Finstall%3F%257B%2522name%2522%253A%2522martllm%2522%252C%2522type%2522%253A%2522http%2522%252C%2522url%2522%253A%2522https%253A%252F%252Fapi.martllm.com%252Fmcp%252Fconnect%2522%257D) (no skills), or run **Chat: Install Plugin from Source** and paste `https://github.com/al-global-tech/martllm-editor-plugin`. |
+| **Cursor, with the skills** | `git clone https://github.com/AL-Global-Org/martllm-editor-plugin ~/.cursor/plugins/local/martllm`, then **Developer: Reload Window** (Windows: clone to `%USERPROFILE%\.cursor\plugins\local\martllm`). The **Add to Cursor** button adds the tools only. |
+| **VS Code, tools only** | [Add the MartLLM server](https://vscode.dev/redirect?url=vscode%3Amcp%2Finstall%3F%257B%2522name%2522%253A%2522martllm%2522%252C%2522type%2522%253A%2522http%2522%252C%2522url%2522%253A%2522https%253A%252F%252Fapi.martllm.com%252Fmcp%252Fconnect%2522%257D) (no skills), or run **Chat: Install Plugin from Source** and paste `https://github.com/AL-Global-Org/martllm-editor-plugin`. |
 
 Sign-in is MartLLM's own page (Google, or a 6-digit code sent to your email; it makes the account if you
 have none). There is no key to copy. In VS Code you can also sign in from the server's **Authenticate**
